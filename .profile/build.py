@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Build the V9 Charm TUI profile: hashed SVG cards in assets/ + README.md.
 
+Every card is rendered at width="100%" (reference widths: 838 px desktop, 324 px
+mobile), so all cards scale together with the GitHub README column at any viewport.
+
 Usage:
     python .profile/build.py            # README.md + assets/
     python .profile/build.py --preview  # also preview/index.html (local GitHub-like page)
@@ -25,6 +28,12 @@ GLYPHS = GEN / ".glyphs"
 PREVIEW = ROOT / "preview"
 
 MOBILE = "(max-width: 600px)"
+VARIANTS = (
+    ("mobile-dark", f"{MOBILE} and (prefers-color-scheme: dark)"),
+    ("mobile-light", f"{MOBILE} and (prefers-color-scheme: light)"),
+    ("dark", "(prefers-color-scheme: dark)"),
+    ("light", "(prefers-color-scheme: light)"),
+)
 
 
 def slugify(name: str) -> str:
@@ -43,41 +52,31 @@ def build_assets(store: GlyphStore) -> tuple[dict, dict]:
         emit(b["file"], cards.badge(store, b["label"]))
         meta["badges"].append(b)
 
-    # hero / whoami / stack / russian / footer: dark, light, mobile-dark, mobile-light
-    for base, fn in (("hero", cards.hero), ("whoami", cards.whoami_card), ("stack", cards.stack_card),
-                     ("russian", cards.russian_card), ("footer", cards.footer)):
+    # hero / whoami / stack / russian: dark, light, mobile-dark, mobile-light
+    for base, fn in (("hero", cards.hero), ("whoami", cards.whoami_card),
+                     ("stack", cards.stack_card), ("russian", cards.russian_card)):
         for theme in ("dark", "light"):
             emit(f"{base}-{theme}.svg", fn(store, theme, mobile=False))
             emit(f"{base}-mobile-{theme}.svg", fn(store, theme, mobile=True))
 
-    # project cards
+    # project rows (full-width)
     for _cat, items in PROJECTS:
         for p in items:
             slug = slugify(p["name"])
-            files = {}
             for theme in ("dark", "light"):
-                cd = cards.project_card(store, theme, p, mobile=False)
-                cm = cards.project_card(store, theme, p, mobile=True)
-                emit(f"project-{slug}-{theme}.svg", cd)
-                emit(f"project-{slug}-mobile-{theme}.svg", cm)
-                files[theme] = (f"assets/project-{slug}-{theme}.svg", cd.w, cd.h)
-                files["mobile-" + theme] = (f"assets/project-{slug}-mobile-{theme}.svg", cm.w, cm.h)
-            meta["projects"].append(dict(p, slug=slug, files=files,
+                emit(f"project-{slug}-{theme}.svg", cards.project_card(store, theme, p, mobile=False))
+                emit(f"project-{slug}-mobile-{theme}.svg", cards.project_card(store, theme, p, mobile=True))
+            meta["projects"].append(dict(p, slug=slug, base=f"project-{slug}",
                                          url=f"https://github.com/tsunderekun/{p['name']}",
                                          alt=f"{p['name']} — {p['desc']}"))
 
-    # hub rows
+    # hub rows (full-width)
     for h in HUB:
         slug = slugify(h["title"])
-        files = {}
         for theme in ("dark", "light"):
-            cd = cards.hub_card(store, theme, h, mobile=False)
-            cm = cards.hub_card(store, theme, h, mobile=True)
-            emit(f"hub-{slug}-{theme}.svg", cd)
-            emit(f"hub-{slug}-mobile-{theme}.svg", cm)
-            files[theme] = (f"assets/hub-{slug}-{theme}.svg", cd.w, cd.h)
-            files["mobile-" + theme] = (f"assets/hub-{slug}-mobile-{theme}.svg", cm.w, cm.h)
-        meta["hub"].append(dict(h, slug=slug, files=files, alt=f"{h['title']} — {h['desc']}"))
+            emit(f"hub-{slug}-{theme}.svg", cards.hub_card(store, theme, h, mobile=False))
+            emit(f"hub-{slug}-mobile-{theme}.svg", cards.hub_card(store, theme, h, mobile=True))
+        meta["hub"].append(dict(h, slug=slug, base=f"hub-{slug}", alt=f"{h['title']} — {h['desc']}"))
     return meta, rendered
 
 
@@ -104,49 +103,16 @@ def apply_hashes(text: str, mapping: dict[str, str]) -> str:
     return re.sub(r"assets/([A-Za-z0-9_.-]+\.svg)", repl, text)
 
 
-def responsive(meta, base, alt, width_attr="100%") -> str:
-    files = {
-        "dark": f"assets/{base}-dark.svg",
-        "light": f"assets/{base}-light.svg",
-        "mobile-dark": f"assets/{base}-mobile-dark.svg",
-        "mobile-light": f"assets/{base}-mobile-light.svg",
-    }
+def picture(base: str, alt: str, compact: bool = False) -> str:
+    """Responsive <picture> for one card; always width="100%", no fixed height."""
     out = ["<picture>"]
-    for key, media in (("mobile-dark", f"{MOBILE} and (prefers-color-scheme: dark)"),
-                       ("mobile-light", f"{MOBILE} and (prefers-color-scheme: light)"),
-                       ("dark", "(prefers-color-scheme: dark)"),
-                       ("light", "(prefers-color-scheme: light)")):
-        out.append(f'  <source media="{media}" srcset="{files[key]}">')
+    for key, media in VARIANTS:
+        out.append(f'  <source media="{media}" srcset="assets/{base}-{key}.svg">')
     a = html.escape(alt, quote=True)
-    out.append(f'  <img src="{files["dark"]}" alt="{a}" width="{width_attr}">')
+    out.append(f'  <img src="assets/{base}-dark.svg" alt="{a}" width="100%">')
     out.append("</picture>")
-    return "\n".join(out)
-
-
-def card_picture_html(entry) -> str:
-    f = entry["files"]
-    parts = ["<picture>"]
-    for key, media in (("mobile-dark", f"{MOBILE} and (prefers-color-scheme: dark)"),
-                       ("mobile-light", f"{MOBILE} and (prefers-color-scheme: light)"),
-                       ("dark", "(prefers-color-scheme: dark)"),
-                       ("light", "(prefers-color-scheme: light)")):
-        parts.append(f'<source media="{media}" srcset="{f[key][0]}">')
-    w, h = f["dark"][1], f["dark"][2]
-    parts.append(f'<img src="{f["dark"][0]}" alt="{html.escape(entry["alt"], quote=True)}" width="{w:g}" height="{h:g}">')
-    parts.append("</picture>")
-    return f'<a href="{entry["url"]}">{"".join(parts)}</a>'
-
-
-def group_into_rows(items):
-    rows, cur = [], []
-    for it in items:
-        cur.append(it)
-        if len(cur) == 2:
-            rows.append(cur)
-            cur = []
-    if cur:
-        rows.append(cur)
-    return rows
+    sep = "" if compact else "\n"
+    return sep.join(out)
 
 
 def stack_alt() -> str:
@@ -157,12 +123,21 @@ def whoami_alt() -> str:
     return " ".join(WHOAMI_LINES) + " " + NOTE
 
 
+def project_rows(meta) -> list[tuple[str, list]]:
+    """[(category, [entries])] in README order."""
+    out, idx = [], 0
+    for cat, items in PROJECTS:
+        out.append((cat, meta["projects"][idx:idx + len(items)]))
+        idx += len(items)
+    return out
+
+
 # --------------------------------------------------------------------------
 # README markdown
 # --------------------------------------------------------------------------
 def build_readme(meta) -> str:
     md: list[str] = []
-    md.append(responsive(meta, "hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile"))
+    md.append(picture("hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile"))
     md.append("")
     md.append("<p>")
     lines = []
@@ -173,39 +148,30 @@ def build_readme(meta) -> str:
     md.append("")
     md.append("## whoami")
     md.append("")
-    md.append(responsive(meta, "whoami", whoami_alt()))
+    md.append(picture("whoami", whoami_alt()))
     md.append("")
     md.append("## stack")
     md.append("")
-    md.append(responsive(meta, "stack", stack_alt()))
+    md.append(picture("stack", stack_alt()))
     md.append("")
     md.append("## projects")
     md.append("")
-    idx = 0
-    for cat, items in PROJECTS:
+    for cat, items in project_rows(meta):
         md.append(f"### {cat}")
         md.append("")
-        group = meta["projects"][idx:idx + len(items)]
-        idx += len(items)
-        for row in group_into_rows(group):
-            md.append("<p>")
-            md.append("&nbsp;\n".join(card_picture_html(e) for e in row))
-            md.append("</p>")
+        for e in items:
+            md.append(f'<p><a href="{e["url"]}">{picture(e["base"], e["alt"], compact=True)}</a></p>')
             md.append("")
     md.append("## hub")
     md.append("")
     md.append(HUB_INTRO)
     md.append("")
     for h in meta["hub"]:
-        md.append("<p>")
-        md.append(card_picture_html(h))
-        md.append("</p>")
+        md.append(f'<p><a href="{h["url"]}">{picture(h["base"], h["alt"], compact=True)}</a></p>')
         md.append("")
     md.append("## по-русски")
     md.append("")
-    md.append(responsive(meta, "russian", RU_SUMMARY))
-    md.append("")
-    md.append(responsive(meta, "footer", "V9 Charm TUI · тема: Лаванда · kunetska.com · telegram"))
+    md.append(picture("russian", RU_SUMMARY))
     md.append("")
     return "\n".join(md)
 
@@ -233,40 +199,31 @@ h3{font-size:1.25em;font-weight:600;line-height:1.25;margin:24px 0 16px}
 p{margin:0 0 16px}
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
-img{max-width:100%;height:auto;vertical-align:middle;border-style:none}
-code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  font-size:85%;background:var(--code-bg);border-radius:6px;padding:.2em .4em}
-pre{background:var(--pre-bg);border-radius:6px;padding:16px;overflow:auto;margin:0 0 16px;line-height:1.45}
-pre code{background:transparent;padding:0;border-radius:0;font-size:85%;white-space:pre}
+img{max-width:100%;vertical-align:middle;border-style:none}
 """
 
 
 def build_preview(meta) -> str:
     out: list[str] = []
-    out.append(f'<p>{responsive(meta, "hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile").replace(chr(10), "")}</p>')
+    out.append(f'<p>{picture("hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile", compact=True)}</p>')
     badges = [f'<a href="{b["url"]}"><img src="assets/{b["file"]}" alt="{b["alt"]}" height="30"></a>' for b in meta["badges"]]
     out.append("<p>" + "&nbsp;\n".join(badges) + "</p>")
     out.append("<h2>whoami</h2>")
-    out.append(f'<p>{responsive(meta, "whoami", whoami_alt()).replace(chr(10), "")}</p>')
+    out.append(f'<p>{picture("whoami", whoami_alt(), compact=True)}</p>')
     out.append("<h2>stack</h2>")
-    out.append(f'<p>{responsive(meta, "stack", stack_alt()).replace(chr(10), "")}</p>')
+    out.append(f'<p>{picture("stack", stack_alt(), compact=True)}</p>')
     out.append("<h2>projects</h2>")
-    idx = 0
-    for cat, items in PROJECTS:
+    for cat, items in project_rows(meta):
         out.append(f"<h3>{html.escape(cat)}</h3>")
-        group = meta["projects"][idx:idx + len(items)]
-        idx += len(items)
-        for row in group_into_rows(group):
-            out.append("<p>" + "&nbsp;\n".join(card_picture_html(e) for e in row) + "</p>")
+        for e in items:
+            out.append(f'<p><a href="{e["url"]}">{picture(e["base"], e["alt"], compact=True)}</a></p>')
     out.append("<h2>hub</h2>")
     out.append(f"<p>{html.escape(HUB_INTRO)}</p>")
     for h in meta["hub"]:
-        out.append("<p>" + card_picture_html(h) + "</p>")
+        out.append(f'<p><a href="{h["url"]}">{picture(h["base"], h["alt"], compact=True)}</a></p>')
     out.append("<h2>по-русски</h2>")
-    out.append(f'<p>{responsive(meta, "russian", RU_SUMMARY).replace(chr(10), "")}</p>')
-    out.append(f'<p>{responsive(meta, "footer", "V9 Charm TUI · тема: Лаванда · kunetska.com · telegram").replace(chr(10), "")}</p>')
-    body = "\n".join(out)
-    return body
+    out.append(f'<p>{picture("russian", RU_SUMMARY, compact=True)}</p>')
+    return "\n".join(out)
 
 
 def write_preview(body: str) -> None:
@@ -289,7 +246,7 @@ def main() -> None:
     readme = apply_hashes(build_readme(meta), mapping)
     (ROOT / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
-    # sanity: every asset referenced by README exists, and nothing unhashed slipped through
+    # sanity: every asset referenced by README exists and every file is referenced
     refs = re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme)
     missing = [r for r in refs if not (ROOT / r).exists()]
     unused = sorted(set(f"assets/{n}" for n in mapping.values()) - set(refs))

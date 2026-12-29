@@ -117,9 +117,6 @@ HERO = dict(
     top_left=[("┌─", "textMuted"), ("tsunderekun", "text", 600), ("─", "textMuted"),
               ("profile", "textSecondary"), ("─", "textMuted"), ("v1", "accent", 600)],
     top_right="github.com/tsunderekun",
-    bottom_hints=["projects", "kunetska.com", "telegram"],
-    theme_label="тема:",
-    theme_value="Лаванда",
 )
 
 BADGES = [
