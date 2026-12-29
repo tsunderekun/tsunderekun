@@ -226,8 +226,8 @@ PREVIEW_CSS = r"""
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
   font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
-article{max-width:888px;margin:0 auto;padding:24px 0 40px}
-@media (max-width:920px){ article{padding:16px 16px 32px} }
+article{max-width:838px;margin:0 auto;padding:24px 0 40px}
+@media (max-width:920px){ article{padding:16px 33px 32px} }
 h2{font-size:1.5em;font-weight:600;line-height:1.25;margin:24px 0 16px;padding-bottom:.3em;border-bottom:1px solid var(--h-border)}
 h3{font-size:1.25em;font-weight:600;line-height:1.25;margin:24px 0 16px}
 p{margin:0 0 16px}

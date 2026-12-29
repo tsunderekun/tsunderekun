@@ -186,46 +186,46 @@ def _hero_desktop(store, theme):
 
 
 def _hero_mobile(store, theme):
-    W = 358
+    W = 324
     c = Card(W, 100, theme, store, title="Kunetsky (tsunderekun) — V9 Charm TUI profile")
-    # window geometry computed after content; we draw bg/window last with fixed H placeholder
-    # top bar
-    _title_bar(c, 11, 347, 11, 22, 9, [
+    x1 = W - 11
+    # window geometry is computed after content; bg/window are prepended at the end
+    _title_bar(c, 11, x1, 11, 22, 9, [
         ("┌─", "textMuted"), (" ", "textMuted"), ("tsunderekun", "text", 600), (" ", "textMuted"),
         ("─", "textMuted"), (" ", "textMuted"), ("profile", "textSecondary"), (" ", "textMuted"),
         ("─", "textMuted"), (" ", "textMuted"), ("v1", "accent", 600),
     ], right_text=None)
-    x = 24
-    # meta
-    c.text(x, 53, [("●", "textMuted", 500), (" " + HERO["meta"][1:], "textMuted", 500)], 8.5, weight=500)
+    x = 23
+    # meta, two lines
+    c.text(x, 51, [("●", "textMuted", 500), (" github.com/tsunderekun · Saint Petersburg", "textMuted", 500)], 8.5, weight=500)
+    c.text(x, 64, [("· ru-RU / en", "textMuted", 500)], 8.5, weight=500)
     # wordmark, two lines
     ls = -0.04 * 48
-    c.text(x, 103, [(HERO["word_a"], "text", 700)], 48, ls=ls)
-    c.text(x, 150, [(HERO["word_b"], "accent", 700)], 48, ls=ls)
+    c.text(x, 108, [(HERO["word_a"], "text", 700)], 48, ls=ls)
+    c.text(x, 155, [(HERO["word_b"], "accent", 700)], 48, ls=ls)
     # tagline
-    c.text(x, 175, [(HERO["tagline"], "textSecondary")], 13)
+    c.text(x, 180, [(HERO["tagline"], "textSecondary")], 13)
     # chips
-    chips_bottom = _chips(c, HERO["chips"], x, 187, 9.5, 6, 5, 17, max_width=310)
+    chips_bottom = _chips(c, HERO["chips"], x, 191, 9.5, 6, 5, 17, max_width=278)
     # terminal panel
     p_top = int(chips_bottom + 14)
-    _typing_terminal(c, 24, p_top, 310, 122, hero_terminal_lines(), 10, 17.5, p_top + 20.0)
+    _typing_terminal(c, x, p_top, 278, 122, hero_terminal_lines(), 10, 17.5, p_top + 20.0)
     panel_bottom = p_top + 122
-    # bottom bar
+    # bottom bar: hints on the first line, theme on the second
     bar_line = panel_bottom + 13
     bar_top = bar_line + 1
-    bar_h = 22
+    bar_h = 40
     H = bar_top + bar_h + 11
-    c.line(11, bar_line + 0.5, 347, bar_line + 0.5, stroke="border")
-    c.rect(11, bar_top, 336, bar_h, fill="surfaceRaised")
-    by = bar_top + bar_h / 2 + 8.5 * 0.365
+    c.line(11, bar_line + 0.5, x1, bar_line + 0.5, stroke="border")
+    c.rect(11, bar_top, W - 22, bar_h, fill="surfaceRaised")
     hint_runs = [("└─", "textMuted")]
     for hint in HERO["bottom_hints"]:
         hint_runs += [(" ", "textMuted"), ("[", "textMuted"), (" " + hint + " ", "textSecondary"), ("]", "textMuted")]
-    c.text(20, by, hint_runs, 8.5)
-    c.text(338, by, [("тема: ", "textSecondary"), ("Лаванда", "accent")], 8.5, anchor="end")
+    c.text(20, bar_top + 15, hint_runs, 8.5)
+    c.text(W - 20, bar_top + 31, [("тема: ", "textSecondary"), ("Лаванда", "accent")], 8.5, anchor="end")
     # now background + window (prepend before existing parts)
     bg = [f'<rect x="0" y="0" width="{W}" height="{H}" fill="{c.col("bg")}"/>',
-          f'<rect x="10.5" y="10.5" width="337" height="{H - 21}" fill="{c.col("surface")}" stroke="{c.col("border")}" stroke-width="1"/>']
+          f'<rect x="10.5" y="10.5" width="{W - 21}" height="{H - 21}" fill="{c.col("surface")}" stroke="{c.col("border")}" stroke-width="1"/>']
     c.parts = bg + c.parts
     c.h = H
     return c
@@ -256,22 +256,22 @@ def stack_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
         c.h = H
         return c
 
-    W = 358
+    W = 324
     c = Card(W, 100, theme, store, title="Stack: " + ", ".join(x for _, chips in STACK for x in chips))
-    _title_bar(c, 11, 347, 11, 22, 9, [
+    _title_bar(c, 11, W - 11, 11, 22, 9, [
         ("┌─", "textMuted"), (" ", "textMuted"), ("stack", "text", 600), (" ", "textMuted"),
         ("─", "textMuted"), (" ", "textMuted"), ("languages · tooling · targets", "textSecondary"),
     ], right_text=None)
-    x = 24
+    x = 23
     y = 52
     for label, chips in STACK:
         c.text(x, y, [(label, "accent", 600)], 10)
-        chips_bottom = _chips(c, chips, x, y + 6, 10.5, 8, 6, 22, max_width=310)
+        chips_bottom = _chips(c, chips, x, y + 6, 10, 7, 5, 21, max_width=278)
         y = chips_bottom + 18
     inner_bottom = y - 18 + 16
     H = inner_bottom + 11
     c.parts = [f'<rect x="0" y="0" width="{W}" height="{H}" fill="{c.col("bg")}"/>',
-               f'<rect x="10.5" y="10.5" width="337" height="{H - 21}" fill="{c.col("surface")}" stroke="{c.col("border")}" stroke-width="1"/>'] + c.parts
+               f'<rect x="10.5" y="10.5" width="{W - 21}" height="{H - 21}" fill="{c.col("surface")}" stroke="{c.col("border")}" stroke-width="1"/>'] + c.parts
     c.h = H
     return c
 
@@ -281,7 +281,7 @@ def stack_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
 # --------------------------------------------------------------------------
 def _project_layout(p, mobile):
     if mobile:
-        W = 358
+        W = 324
         inset, pad_x, pad_top, pad_bottom = 6, 12, 12, 12
         title = 14.0
         desc = 11.5
@@ -291,7 +291,7 @@ def _project_layout(p, mobile):
         title_box = 17.0
         content_w = W - 2 * inset - 2 - 2 * pad_x
     else:
-        W = 436
+        W = 412
         inset, pad_x, pad_top, pad_bottom = 6, 14, 14, 13
         title = 13.0
         desc = 11.5
@@ -350,10 +350,10 @@ def project_card(store: GlyphStore, theme: str, p: dict, mobile: bool = False, H
 # --------------------------------------------------------------------------
 def hub_card(store: GlyphStore, theme: str, item: dict, mobile: bool = False) -> Card:
     if mobile:
-        W, inset, pad_x, pad_top, pad_bottom = 358, 6, 12, 12, 12
+        W, inset, pad_x, pad_top, pad_bottom = 324, 6, 12, 12, 12
         title, desc, line_h, title_box, gap = 12.5, 11.0, 15.0, 16.0, 5.0
     else:
-        W, inset, pad_x, pad_top, pad_bottom = 888, 6, 14, 14, 13
+        W, inset, pad_x, pad_top, pad_bottom = 838, 6, 14, 14, 13
         title, desc, line_h, title_box, gap = 13.0, 11.5, 15.0, 16.0, 5.0
     content_w = W - 2 * inset - 2 - 2 * pad_x
     lines = wrap_text(item["desc"], desc, content_w)
@@ -394,7 +394,7 @@ def _whoami_note_runs():
 
 
 def whoami_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
-    W = 358 if mobile else 888
+    W = 324 if mobile else 888
     if mobile:
         inset, pad_x, pad_top, pad_bottom = 10, 12, 16, 14
         body_size, body_lh = 10.0, 17.0
@@ -439,7 +439,7 @@ def whoami_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
 # по-русски window
 # --------------------------------------------------------------------------
 def russian_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
-    W = 358 if mobile else 888
+    W = 324 if mobile else 888
     if mobile:
         inset, pad_x, pad_top, pad_bottom = 10, 12, 16, 16
         body_size, line_h = 11.5, 18.0
@@ -475,15 +475,15 @@ def russian_card(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
 # footer strip
 # --------------------------------------------------------------------------
 def footer(store: GlyphStore, theme: str, mobile: bool = False) -> Card:
-    W = 358 if mobile else 888
-    size = 9.5 if mobile else 11.5
+    W = 324 if mobile else 888
+    size = 8.5 if mobile else 11.5
     pad = 12 if mobile else 16
     H = 30 if mobile else 34
     runs = [
         ("└─", "textMuted"), (" тема: ", "textSecondary"), ("Лаванда", "accent"),
         (" · ", "textMuted"), ("[>]", "accent", 600), (" kunetska.com", "textSecondary"),
         (" · ", "textMuted"), ("[>]", "accent", 600), (" telegram", "textSecondary"),
-        (" ─────", "textMuted"),
+        (" ───" if mobile else " ─────", "textMuted"),
     ]
     c = Card(W, H, theme, store, title="V9 Charm TUI · тема: Лаванда · kunetska.com · telegram")
     c.rect(0, 0, W, H, fill="bg")
