@@ -40,17 +40,23 @@ def _title_bar(c: Card, x0, x1, y_top, height, size, left_runs, right_text=None,
 
 
 # --------------------------------------------------------------------------
-# badges
+# clickable menu rows (links under the hero)
 # --------------------------------------------------------------------------
-def badge(store: GlyphStore, label: str) -> Card:
-    size = 15.0
-    runs = [("[>]", "accent", 600), (" " + label, "text", 600)]
-    tmp = Card(10, 36, "dark", store)
-    width = int(round(_runs_width(tmp, runs, size) + 28))
-    c = Card(width, 36, "dark", store, title=label)
-    c.t.update(surfaceRaised="#1C1922", border="#352F40", text="#E4DFEC", accent="#D896FF")
-    c.rect(0.5, 0.5, width - 1, 35, fill="surfaceRaised", stroke="border")
-    c.text(14, 23.5, runs, size)
+def link_button(store: GlyphStore, theme: str, label: str, hint: str, mobile: bool = False) -> Card:
+    """Full-width fluid TUI menu row: [>] label ......... destination."""
+    W = MOB_W if mobile else DESK_W
+    H = 50 if mobile else 52
+    inset = 6
+    size = 13.5 if mobile else 14.0
+    hint_size = 9.0 if mobile else 10.0
+    c = Card(W, H, theme, store, title=f"{label} — {hint}")
+    c.rect(0, 0, W, H, fill="bg")
+    c.rect(inset + 0.5, inset + 0.5, W - 2 * inset - 1, H - 2 * inset - 1, fill="surfaceRaised", stroke="border")
+    x = inset + 1 + 14
+    right = W - inset - 1 - 14
+    cy = H / 2
+    c.text(x, cy + size * 0.365, [("[>]", "accent", 600), (" " + label, "text", 600)], size)
+    c.text(right, cy + hint_size * 0.365, [(hint, "textMuted")], hint_size, anchor="end")
     return c
 
 

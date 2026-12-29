@@ -7,9 +7,9 @@
 </picture>
 
 <p>
-  <a href="https://kunetska.com/"><img src="assets/badge-hub-1827e39d35ff.svg" alt="kunetska.com" height="30"></a>&nbsp;
-  <a href="#projects"><img src="assets/badge-projects-52ae8998ea0f.svg" alt="projects" height="30"></a>&nbsp;
-  <a href="https://t.me/absolutelynotkunetska"><img src="assets/badge-telegram-5bb4dbfed6cf.svg" alt="telegram" height="30"></a>
+  <a href="https://kunetska.com/"><picture>  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/link-hub-mobile-dark-c95e53c79375.svg">  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/link-hub-mobile-light-fe1723f4ae9f.svg">  <source media="(prefers-color-scheme: dark)" srcset="assets/link-hub-dark-86a99948ac7d.svg">  <source media="(prefers-color-scheme: light)" srcset="assets/link-hub-light-611cf552927b.svg">  <img src="assets/link-hub-dark-86a99948ac7d.svg" alt="kunetska.com" width="100%"></picture></a><br>
+  <a href="#projects"><picture>  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/link-projects-mobile-dark-b0d7fc4b27d6.svg">  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/link-projects-mobile-light-5f67ac00456e.svg">  <source media="(prefers-color-scheme: dark)" srcset="assets/link-projects-dark-a2a3dc1577d8.svg">  <source media="(prefers-color-scheme: light)" srcset="assets/link-projects-light-acfd0a23f1d9.svg">  <img src="assets/link-projects-dark-a2a3dc1577d8.svg" alt="projects" width="100%"></picture></a><br>
+  <a href="https://t.me/absolutelynotkunetska"><picture>  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/link-telegram-mobile-dark-c4832fb44807.svg">  <source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/link-telegram-mobile-light-a36cd8159b3c.svg">  <source media="(prefers-color-scheme: dark)" srcset="assets/link-telegram-dark-3a5bcfede809.svg">  <source media="(prefers-color-scheme: light)" srcset="assets/link-telegram-light-789672957bc9.svg">  <img src="assets/link-telegram-dark-3a5bcfede809.svg" alt="telegram" width="100%"></picture></a>
 </p>
 
 ## whoami

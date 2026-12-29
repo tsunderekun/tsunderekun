@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import cards
-from content import (PROJECTS, STACK, HUB, HUB_INTRO, WHOAMI_LINES, RU_SUMMARY, NOTE, BADGES)
+from content import (PROJECTS, STACK, HUB, HUB_INTRO, WHOAMI_LINES, RU_SUMMARY, NOTE, LINKS)
 from engine import GlyphStore
 
 GEN = Path(__file__).resolve().parent
@@ -47,10 +47,13 @@ def build_assets(store: GlyphStore) -> tuple[dict, dict]:
     def emit(name: str, card) -> None:
         rendered[name] = card.render()
 
-    meta = {"badges": [], "projects": [], "hub": []}
-    for b in BADGES:
-        emit(b["file"], cards.badge(store, b["label"]))
-        meta["badges"].append(b)
+    meta = {"links": [], "projects": [], "hub": []}
+    # clickable menu rows: fluid like all cards (dark, light, mobile-dark, mobile-light)
+    for lk in LINKS:
+        for theme in ("dark", "light"):
+            emit(f"link-{lk['slug']}-{theme}.svg", cards.link_button(store, theme, lk["label"], lk["hint"], mobile=False))
+            emit(f"link-{lk['slug']}-mobile-{theme}.svg", cards.link_button(store, theme, lk["label"], lk["hint"], mobile=True))
+        meta["links"].append(dict(lk, base=f"link-{lk['slug']}"))
 
     # hero / whoami / stack / russian: dark, light, mobile-dark, mobile-light
     for base, fn in (("hero", cards.hero), ("whoami", cards.whoami_card),
@@ -140,10 +143,9 @@ def build_readme(meta) -> str:
     md.append(picture("hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile"))
     md.append("")
     md.append("<p>")
-    lines = []
-    for b in meta["badges"]:
-        lines.append(f'  <a href="{b["url"]}"><img src="assets/{b["file"]}" alt="{b["alt"]}" height="30"></a>')
-    md.append("&nbsp;\n".join(lines))
+    for i, e in enumerate(meta["links"]):
+        br = "<br>" if i < len(meta["links"]) - 1 else ""
+        md.append(f'  <a href="{e["url"]}">{picture(e["base"], e["alt"], compact=True)}</a>{br}')
     md.append("</p>")
     md.append("")
     md.append("## whoami")
@@ -206,8 +208,11 @@ img{max-width:100%;vertical-align:middle;border-style:none}
 def build_preview(meta) -> str:
     out: list[str] = []
     out.append(f'<p>{picture("hero", "Kunetsky (tsunderekun) — V9 Charm TUI profile", compact=True)}</p>')
-    badges = [f'<a href="{b["url"]}"><img src="assets/{b["file"]}" alt="{b["alt"]}" height="30"></a>' for b in meta["badges"]]
-    out.append("<p>" + "&nbsp;\n".join(badges) + "</p>")
+    out.append("<p>")
+    for i, e in enumerate(meta["links"]):
+        br = "<br>" if i < len(meta["links"]) - 1 else ""
+        out.append(f'  <a href="{e["url"]}">{picture(e["base"], e["alt"], compact=True)}</a>{br}')
+    out.append("</p>")
     out.append("<h2>whoami</h2>")
     out.append(f'<p>{picture("whoami", whoami_alt(), compact=True)}</p>')
     out.append("<h2>stack</h2>")

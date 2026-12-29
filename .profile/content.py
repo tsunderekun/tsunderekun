@@ -119,8 +119,12 @@ HERO = dict(
     top_right="github.com/tsunderekun",
 )
 
-BADGES = [
-    dict(file="badge-hub.svg", label="kunetska.com", url="https://kunetska.com/", alt="kunetska.com"),
-    dict(file="badge-projects.svg", label="projects", url="#projects", alt="projects"),
-    dict(file="badge-telegram.svg", label="telegram", url="https://t.me/absolutelynotkunetska", alt="telegram"),
+# Clickable TUI menu rows under the hero (fluid, width="100%" like every card).
+LINKS = [
+    dict(slug="hub", label="kunetska.com", hint="https://kunetska.com",
+         url="https://kunetska.com/", alt="kunetska.com"),
+    dict(slug="projects", label="projects", hint="#projects",
+         url="#projects", alt="projects"),
+    dict(slug="telegram", label="telegram", hint="t.me/absolutelynotkunetska",
+         url="https://t.me/absolutelynotkunetska", alt="telegram"),
 ]
